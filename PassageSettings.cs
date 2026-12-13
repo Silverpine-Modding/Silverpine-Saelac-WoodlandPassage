@@ -11,7 +11,7 @@ internal sealed class PassageSettings : ModToolBehaviour
     internal static void Open(InventoryUI inventory, ModToolSession session)
     {
         var template = ModUi.GetInventoryButtonTemplate(inventory);
-        var overlay = ModUi.CreateOverlay(inventory, Plugin.Title, new Vector2(720f, 470f));
+        var overlay = ModUi.CreateOverlay(inventory, Plugin.Title, new Vector2(720f, 490f));
         var window = overlay.Root.AddComponent<PassageSettings>();
         window.AttachSession(session);
 
@@ -23,7 +23,8 @@ internal sealed class PassageSettings : ModToolBehaviour
         layout.childForceExpandHeight = false;
         var panel = overlay.Panel.transform;
         ModUi.CloneTitle(template, panel, Plugin.Title);
-        var note = ModUi.CloneTitle(template, panel, "Walk through trees. Walk or fly across wood and rocks.", 42f);
+        var note = ModUi.CloneTitle(template, panel,
+            "You, NPCs, and enemies can walk through enabled trees\nand walk or fly across enabled wood and rocks.", 64f);
         note.fontSize = 22f;
         AddToggle(template, panel, "Small standing trees", Plugin.SmallTrees);
         AddToggle(template, panel, "Ground sticks and felled trees", Plugin.GroundWood);

@@ -5,7 +5,7 @@ using Silverpine.ModdingTools;
 
 namespace WoodlandPassage;
 
-[BepInPlugin(Id, Title, "1.0.0")]
+[BepInPlugin(Id, Title, "1.1.0")]
 [BepInDependency("Saelac.Silverpine.ModdingTools", "1.10.0")]
 public sealed class Plugin : BaseUnityPlugin
 {
@@ -26,6 +26,8 @@ public sealed class Plugin : BaseUnityPlugin
             "Walk through or fly over medium rocks.");
 
         SmallTrees.SettingChanged += TreeFooting.OnSettingChanged;
+        foreach (var setting in new[] { SmallTrees, GroundWood, SmallRocks, MediumRocks })
+            setting.SettingChanged += ActiveRoutes.Refresh;
         new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
         InventoryModTools.RegisterSession(Id + ".settings", Title, PassageSettings.Open);
     }
