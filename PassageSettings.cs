@@ -1,3 +1,4 @@
+using System;
 using BepInEx.Configuration;
 using Silverpine.ModdingTools;
 using TMPro;
@@ -8,6 +9,8 @@ namespace WoodlandPassage;
 
 internal sealed class PassageSettings : ModToolBehaviour
 {
+    private Action detach;
+
     internal static void Open(InventoryUI inventory, ModToolSession session)
     {
         var template = ModUi.GetInventoryButtonTemplate(inventory);
@@ -26,19 +29,28 @@ internal sealed class PassageSettings : ModToolBehaviour
         var note = ModUi.CloneTitle(template, panel,
             "You, NPCs, and enemies can walk through enabled trees\nand walk or fly across enabled wood and rocks.", 64f);
         note.fontSize = 22f;
-        AddToggle(template, panel, "Small standing trees", Plugin.SmallTrees);
-        AddToggle(template, panel, "Ground sticks and felled trees", Plugin.GroundWood);
-        AddToggle(template, panel, "Small rocks", Plugin.SmallRocks);
-        AddToggle(template, panel, "Medium rocks", Plugin.MediumRocks);
+        window.AddToggle(template, panel, "Small standing trees", Plugin.SmallTrees);
+        window.AddToggle(template, panel, "Ground sticks and felled trees", Plugin.GroundWood);
+        window.AddToggle(template, panel, "Small rocks", Plugin.SmallRocks);
+        window.AddToggle(template, panel, "Medium rocks", Plugin.MediumRocks);
         ModUi.CloneButton(template, panel, "Close", window.Close);
     }
 
-    private static void AddToggle(Button template, Transform panel, string label, ConfigEntry<bool> setting)
+    private void AddToggle(Button template, Transform panel, string label, ConfigEntry<bool> setting)
     {
         string Caption() => label + (setting.Value ? "  [On]" : "  [Off]");
         var button = ModUi.CloneButton(template, panel, Caption(), () => setting.Value = !setting.Value);
         var text = button.GetComponentInChildren<TextMeshProUGUI>(true);
-        button.onClick.AddListener(() => text.text = Caption());
+        void Refresh(object sender, EventArgs args) => text.text = Caption();
+        setting.SettingChanged += Refresh;
+        detach += () => setting.SettingChanged -= Refresh;
+    }
+
+    protected override void OnDisable()
+    {
+        detach?.Invoke();
+        detach = null;
+        base.OnDisable();
     }
 
     private void Close()

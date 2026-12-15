@@ -5,7 +5,7 @@ using Silverpine.ModdingTools;
 
 namespace WoodlandPassage;
 
-[BepInPlugin(Id, Title, "1.1.0")]
+[BepInPlugin(Id, Title, "1.1.1")]
 [BepInDependency("Saelac.Silverpine.ModdingTools", "1.10.0")]
 public sealed class Plugin : BaseUnityPlugin
 {
@@ -25,10 +25,21 @@ public sealed class Plugin : BaseUnityPlugin
         MediumRocks = Config.Bind("Passage", "MediumRocks", false,
             "Walk through or fly over medium rocks.");
 
+        var harmony = new Harmony(Id);
+        try
+        {
+            harmony.PatchAll(typeof(Plugin).Assembly);
+            InventoryModTools.RegisterSession(Id + ".settings", Title, PassageSettings.Open);
+        }
+        catch
+        {
+            // A partially installed movement patch can admit a step that the queue rejects.
+            harmony.UnpatchSelf();
+            throw;
+        }
+
         SmallTrees.SettingChanged += TreeFooting.OnSettingChanged;
         foreach (var setting in new[] { SmallTrees, GroundWood, SmallRocks, MediumRocks })
             setting.SettingChanged += ActiveRoutes.Refresh;
-        new Harmony(Id).PatchAll(typeof(Plugin).Assembly);
-        InventoryModTools.RegisterSession(Id + ".settings", Title, PassageSettings.Open);
     }
 }
